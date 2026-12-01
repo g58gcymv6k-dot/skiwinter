@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Skiwinter 26/27</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: persönliches Saison-Cockpit, knapp und klar wie ein Liftschild
+   IDEA: die Ländle Card als Liftticket, das sich mit jedem Skitag "abfährt"
+   PICTURE: Bergsilhouette, die sich mit dem Wert der Skitage von unten mit Schnee füllt
+   COLOUR and TYPE: Gletscherweiß, Tiefblau-Tinte, Vorarlberg-Rot als Akzent; Barlow Condensed + Barlow
+   LAYOUT: rote Kopfzeile mit fester Reiterleiste; jeder Reiter ist eine eigene Ansicht (Bilanz, Skitage, Statistik, Wetter, Events, Ländle Card) */
+:root{color-scheme:light dark;--bg:light-dark(#f6f9fc,#0c1722);--card:light-dark(#ffffff,#13212f);--ink:light-dark(#10233a,#e7eef5);--mut:light-dark(#566a80,#9db0c3);--line:light-dark(#d9e3ee,#22354a);--ice:light-dark(#dcecf8,#1a3550);--red:#d7262e;--ok:light-dark(#1d7a4f,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,44px)}h2{font-size:clamp(28px,4vw,38px);margin-bottom:14px}h3{font-size:22px}
+a{color:inherit}.mut{color:var(--mut)}.small{font-size:14px}
+header.top{background:var(--red);color:#fff;padding:16px max(5vw,16px) 6px}header.top .mut{color:#ffe3e4}
+nav.tabs{position:sticky;top:0;z-index:20;background:var(--red);padding:6px max(5vw,16px) 10px;box-shadow:0 2px 8px #0002}
+nav.tabs .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+nav.tabs a{flex:none;text-decoration:none;color:#fff;border:1px solid #ffffff80;border-radius:999px;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center;font-weight:600}
+nav.tabs a[aria-current=page]{background:#fff;color:var(--red);border-color:#fff}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #f7c948;outline-offset:2px}
+.panel[hidden]{display:none}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center}
+.big{font-family:"Barlow Condensed",sans-serif;font-size:clamp(52px,11vw,96px);font-weight:700;line-height:1;white-space:nowrap}
+.big.pos{color:var(--ok)}.big.neg{color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.stat b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:28px;white-space:nowrap}
+.mtn{width:100%;height:auto;display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2vw,22px)}
+form.add{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end;margin-top:10px}
+form.add label{display:flex;flex-direction:column;font-size:14px;font-weight:600;gap:4px}
+.c2{grid-column:span 2}.c3{grid-column:span 3}.c6{grid-column:1/-1}
+input,select,button{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 10px;width:100%}
+button{cursor:pointer;font-weight:600;width:auto}
+.pri{background:var(--red);color:#fff;border-color:var(--red);padding:8px 20px}
+.ghost{background:transparent}
+.hint{font-size:14px;color:var(--mut);min-height:1.4em}
+table{width:100%;border-collapse:collapse;margin-top:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-size:13px;border-radius:999px;padding:1px 8px;background:var(--ice);white-space:nowrap}
+.tag.l{background:var(--red);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.links{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:15px}
+.ev{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ev .d{font-family:"Barlow Condensed",sans-serif;font-size:19px;line-height:1.2}
+.ev.top .d{color:var(--red)}
+.ev .meta{font-size:14px;margin-top:2px}
+.mh{font-family:"Barlow Condensed",sans-serif;font-size:24px;margin:22px 0 2px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
+.mh:first-child{margin-top:0}
+.chip{border-radius:999px;padding:6px 14px;background:var(--card);font-weight:600;font-size:15px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fl{flex:none;width:3.5em}
+.evf{display:grid;gap:8px;margin-bottom:14px}
+.evf .row{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+.evf .row .chip{flex:none}
+.tag.c{background:transparent;border:1px solid var(--line)}
+.tag.new{background:var(--ok);color:var(--bg);font-weight:600}
+.tag.chk{background:#f7c948;color:#10233a}
+.note{border-left:4px solid var(--red);padding:8px 12px;background:var(--card);border-radius:0 10px 10px 0;margin:10px 0}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details.add>summary{font-family:"Barlow Condensed",sans-serif;font-size:22px}
+.alt{background:var(--ice)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sec{margin-top:28px}
+/* Lawinen-Gefahrenstufen nach EAWS-Farbskala */
+.lw{display:inline-flex;align-items:center;justify-content:center;min-width:2.1em;height:2.1em;padding:0 6px;border-radius:7px;font-weight:700;color:#10233a;font-family:"Barlow Condensed",sans-serif;font-size:19px;white-space:nowrap}
+.lw1{background:#ccff66}.lw2{background:#ffff00}.lw3{background:#ff9900}.lw4{background:#ff0000;color:#fff}.lw5{background:repeating-conic-gradient(#ff0000 0 25%,#000 0 50%) 0 0/12px 12px;color:#fff;text-shadow:0 0 3px #000}.lw0{background:var(--ice);color:var(--mut)}
+.fc{display:flex;gap:10px}.fc>span{display:flex;flex-direction:column;align-items:center;font-size:13px;line-height:1.25;min-width:2.6em}.fc .i{font-size:20px;line-height:1.2}
+.snow{color:light-dark(#1b6fb3,#7cc4ff);font-weight:600}
+.pill{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.pill:last-child{border-bottom:0}
+.bar{height:10px;border-radius:5px;background:var(--red)}
+.ov{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-top:22px}
+.ov h3 a{text-decoration:none}.ov h3 a::after{content:" ›";color:var(--mut)}
+.stale{background:#f7c948;color:#10233a;border-radius:8px;padding:6px 10px;font-size:14px;margin:8px 0}
+.wxr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.wxr:last-child{border-bottom:0}.wxr .fc{justify-content:flex-end}
+@media(max-width:600px){.wxr .fc{grid-column:2/-1;justify-content:flex-start}}
+.scale{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:10px}.scale span{display:inline-flex;gap:6px;align-items:center}.scale .lw{font-size:14px;height:1.6em;min-width:1.6em}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}form.add{grid-template-columns:repeat(2,minmax(0,1fr))}.c3,.c2{grid-column:span 2}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}.stack td.n{text-align:start}}
+@media(prefers-reduced-motion:no-preference){#fill{transition:transform .8s ease}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<h1>Skiwinter 26/27</h1>
+<div class="mut">Ländle Card · bezahlt 959 € (Vorverkauf Erwachsene)</div>
+</div></header>
+<nav class="tabs" aria-label="Bereiche"><div class="wrap"><a href="#bilanz">Bilanz</a><a href="#tage">Skitage</a><a href="#stats">Statistik</a><a href="#wetter">Wetter &amp; Lawine</a><a href="#events">Events</a><a href="#karte">Ländle Card</a></div></nav>
+
+<main>
+<section class="band panel" id="bilanz"><div class="wrap">
+<div class="hero">
+<div>
+<div class="mut" id="verdictLbl">Bilanz der Ländle Card</div>
+<div class="big neg" id="big">−959 €</div>
+<div id="verdict" class="small mut">Noch kein Skitag eingetragen.</div>
+<div class="stats">
+<div class="stat"><span class="small mut">Ländle-Tage</span><b id="sDays">0</b></div>
+<div class="stat"><span class="small mut">Wert der Tageskarten</span><b id="sVal">0 €</b></div>
+<div class="stat"><span class="small mut">Kartenpreis pro Tag</span><b id="sPer">–</b></div>
+<div class="stat"><span class="small mut">Bis Break-even</span><b id="sLeft">–</b></div>
+</div>
+</div>
+<svg class="mtn" viewBox="0 0 400 230" role="img" aria-label="Berg, der sich mit dem Wert der Skitage füllt">
+<defs><clipPath id="ridge"><path d="M0 230 L0 170 L60 120 L95 140 L150 60 L185 95 L230 30 L275 85 L310 70 L350 115 L400 95 L400 230 Z"/></clipPath>
+<linearGradient id="snowG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe3f3"/></linearGradient></defs>
+<path d="M0 230 L0 170 L60 120 L95 140 L150 60 L185 95 L230 30 L275 85 L310 70 L350 115 L400 95 L400 230 Z" fill="#3b5873"/>
+<path d="M150 60 L185 95 L230 30 L275 85 L230 70 Z" fill="#2c4660"/>
+<g clip-path="url(#ridge)"><rect id="fill" x="0" y="0" width="400" height="230" fill="url(#snowG)" style="transform-origin:0 230px;transform:scaleY(0)"/></g>
+<path d="M0 170 L60 120 L95 140 L150 60 L185 95 L230 30 L275 85 L310 70 L350 115 L400 95" fill="none" stroke="#10233a" stroke-width="3" stroke-linejoin="round"/>
+<g id="flag" style="display:none"><line x1="230" y1="30" x2="230" y2="2" stroke="#10233a" stroke-width="3"/><path d="M230 3 L256 10 L230 17 Z" fill="#d7262e"/></g>
+</svg>
+</div>
+<div class="ov">
+<div class="card"><h3><a href="#wetter">Heute in den Bergen</a></h3><div id="ovWx" class="small mut">Noch kein Wetter-Snapshot.</div></div>
+<div class="card"><h3><a href="#events">Als Nächstes</a></h3><div id="ovEv" class="small mut">Daten werden geladen …</div></div>
+<div class="card"><h3><a href="#tage">Letzte Skitage</a></h3><div id="ovDays" class="small mut">Noch keine Skitage.</div></div>
+</div>
+</div></section>
+
+<section class="band panel" id="tage" hidden><div class="wrap">
+<h2>Skitage</h2>
+<div class="card small" style="margin-bottom:6px"><b>Neuen Skitag eintragen:</b> Screenshot aus Slopes oder Apple Health (oder GPX) im Projekt „Ski Counter“ an Claude schicken. Claude trägt den Tag in die Datendatei ein; nach ca. 1 Minute ist er hier sichtbar.</div>
+<div id="dbWarn" class="note small" style="display:none"></div>
+<table class="stack" id="tbl"><thead><tr><th>Datum</th><th>Gebiet</th><th class="n">Tageskarte</th><th class="n">km</th><th class="n">Hm</th><th class="n">Top km/h</th><th>Notiz</th></tr></thead><tbody id="rows"><tr><td colspan="7" class="mut">Daten werden geladen …</td></tr></tbody></table>
+</div></section>
+
+<section class="band panel" id="stats" hidden><div class="wrap">
+<h2>Statistik</h2>
+<div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:0">
+<div class="stat"><span class="small mut">Skitage gesamt</span><b id="tAll">0</b></div>
+<div class="stat"><span class="small mut">Pisten-km</span><b id="tKm">0</b></div>
+<div class="stat"><span class="small mut">Höhenmeter</span><b id="tHm">0</b></div>
+<div class="stat"><span class="small mut">Abfahrten</span><b id="tRuns">0</b></div>
+<div class="stat"><span class="small mut">Zeit auf der Piste</span><b id="tSkiSum">0:00 h</b></div>
+<div class="stat"><span class="small mut">Zeit im Lift</span><b id="tLiftSum">0:00 h</b></div>
+<div class="stat"><span class="small mut">Tage außerhalb Ländle</span><b id="tOut">0</b></div>
+<div class="stat"><span class="small mut">Ausgaben außerhalb</span><b id="tOutC">0 €</b></div>
+</div>
+<h3 class="sec">Rekorde</h3>
+<div class="stats" id="rec" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-top:10px"></div>
+<h3 class="sec">Tage pro Gebiet</h3>
+<div class="card" id="perArea" style="margin-top:10px"><span class="small mut">Noch keine Skitage.</span></div>
+<h3 class="sec">Allein vs. Gruppe</h3>
+<table class="stack" id="cmp"><thead><tr><th></th><th class="n">Tage</th><th class="n">Ø km</th><th class="n">Ø Hm</th><th class="n">Ø Abfahrten</th><th class="n">Ø Top km/h</th></tr></thead><tbody id="cmpRows"></tbody></table>
+<p class="small mut">Durchschnitte zählen nur Tage, an denen der jeweilige Wert eingetragen ist.</p>
+</div></section>
+
+<section class="band panel" id="wetter" hidden><div class="wrap">
+<h2>Wetter, Schnee &amp; Lawine</h2>
+<p class="small mut" id="wxStand" style="margin-top:-6px">Live-Daten werden geladen …</p>
+<div class="card">
+<h3>Auf einen Blick</h3>
+<p class="small mut" style="margin:2px 0 0">Lawinenstufe (höchste im Land) · Schneehöhe am Berg (Modell) · Neuschnee nächste 3 Tage · Prognose (°C max/min, Neuschnee cm)</p>
+<div id="wxRows" style="margin-top:4px"></div>
+<div class="scale" aria-label="Lawinen-Gefahrenstufen"><span><b class="lw lw1">1</b>gering</span><span><b class="lw lw2">2</b>mäßig</span><span><b class="lw lw3">3</b>erheblich</span><span><b class="lw lw4">4</b>groß</span><span><b class="lw lw5">5</b>sehr groß</span></div>
+</div>
+<div class="card" style="margin-top:14px"><h3>Lawinenlage</h3><div id="avRegions" class="small mut" style="margin-top:6px">Wird geladen …</div>
+<div class="links"><a href="https://www.vorarlberg.at/lawine">Vorarlberg</a><a href="https://lawinen.report">Tirol &amp; Südtirol (Euregio)</a><a href="https://www.lawinenwarndienst-bayern.de">Bayern/Allgäu</a><a href="https://www.slf.ch">Schweiz (SLF)</a></div>
+<p class="small mut" style="margin-bottom:0">Gezeigt wird die höchste Stufe im jeweiligen Land; in deinem Gebiet kann sie niedriger sein. Vor jeder Tour abseits der Piste den vollständigen Lagebericht lesen.</p></div>
+<h3 class="sec">Details je Gebiet</h3>
+<div class="grid" id="wx" style="margin-top:10px"></div>
+<p class="small mut" style="margin-top:14px">Wetter und Schneehöhe: Open-Meteo (Modelldaten, CC BY 4.0), abgerufen beim Öffnen der Seite für einen Punkt im oberen Skigebiet. Die Schneehöhe ist ein Modellwert, keine Messung der Bergbahn – die gemessenen Werte und offenen Lifte stehen im Schneebericht des Betreibers. Lawinen: EAWS-Lageberichte über avalanche.report.</p>
+</div></section>
+
+<section class="band panel" id="events" hidden><div class="wrap">
+<h2>Events</h2>
+<p class="small mut" id="evChecked" style="margin-top:-6px"></p>
+<div class="evf" id="evFilter"></div>
+<div class="card" id="evRec" style="display:none;margin-bottom:14px"></div>
+<div id="evList" class="card"><span class="mut">Daten werden geladen …</span></div>
+<p class="small mut" style="margin-top:10px">Termine ohne Gewähr, Quelle je Event verlinkt (Stand der Recherche: 1.12.2026). Vollständige Kalender: <a href="https://www.silvretta-montafon.at/de/events-erlebnisse/alle-events">Silvretta Montafon</a> · <a href="https://www.kleinwalsertal.com/en/events/start-of-winter">Kleinwalsertal</a> · <a href="https://www.skiresort.info/ski-resort/damuels-mellau/events">Damüls-Mellau</a> · <a href="https://www.vorarlberg-alpenregion.at/brandnertal/de">Brandnertal</a></p>
+</div></section>
+
+<section class="band panel" id="karte" hidden><div class="wrap">
+<h2>Ländle Card 26/27</h2>
+<div class="grid">
+<div class="card"><h3>Preis Erwachsene</h3><p>959 € im Vorverkauf bis 8.12.2026, danach 1.122 €.</p><p class="small mut">Quelle: Silvretta Montafon, Seite Ländle Card (abgerufen 1.12.2026).</p></div>
+<div class="card"><h3>Gilt nicht</h3><p>Ski Arlberg (St. Anton, Lech-Zürs, Warth-Schröcken), Ischgl, Schweiz und Südtirol stehen nicht auf der Partnerliste – Tage dort zählen hier als „außerhalb“.</p></div>
+<div class="card"><h3>Partnergebiete (38)</h3><details><summary>Liste anzeigen</summary><p class="small">Bregenzerwald: Damüls, Mellau, Bezau, Andelsbuch, Schetteregg, Alberschwende (ohne Nachtskilauf), Bödele (Halden-, Hochälpele-, Lanklifte), Hochhäderich, Hochlitten-Riefensberg, Sibratsgfäll, Sulzberg-Thal, Schneiderkopf, Übungslift Buch · Großes Walsertal: Faschina, Sonntag-Stein, Raggal · Rheintal: Laterns-Gapfohl, Gröllerkopf Übersaxen, Ebnit, Furx · Brandnertal, Gurtis-Bazora · Montafon: Golm, Silvretta Montafon, Gargellen, Kristberg, Silvretta-Bielerhöhe · Klostertal: Sonnenkopf · Oberstdorf/Kleinwalsertal: Nebelhorn, Fellhorn, Söllereck, Kanzelwand, Heuberg, Walmendingerhorn, Ifen · Deutschland: Balderschwang</p></details></div>
+</div>
+<p class="small mut" style="margin-top:18px">Richtwerte für Tageskarten: WKO Vorarlberg (Ticketpreise 25/26), schneehoehen.de (Oberstdorf-Kleinwalsertal 26/27), leadersnet/Urlaubshamster (Bödele, Ski Arlberg 26/27), bergfex (Laterns 25/26). Bei dynamischen Preisen zählt immer der tatsächliche Tagespreis aus dem Webshop. Stand der Recherche: 1.12.2026.</p>
+</div></section>
+</main>
+
+<script>
+{
+const PASS=959;
+// lat/lon/ele: Punkt im oberen Skigebiet (Näherung) für die Open-Meteo-Abfrage; av: EAWS-Datei des Landes
+const AREAS=[
+{id:'smo',n:'Silvretta Montafon',r:'Montafon',l:1,fav:1,lat:46.99,lon:9.98,ele:2200,av:'AT-08',season:'27.11.2026 – 11.04.2027',links:[['Schneebericht','https://www.silvretta-montafon.at/en/snow-report'],['Lifte & Schnee Montafon','https://montafon.at/en/cableways/snow-report'],['Events','https://www.silvretta-montafon.at/de/events-erlebnisse/alle-events']]},
+{id:'okw',n:'Oberstdorf-Kleinwalsertal',r:'Kleinwalsertal',l:1,fav:1,lat:47.35,lon:10.22,ele:1900,av:'AT-08',season:'Fellhorn-Kanzelwand ab 05.12., Ifen ab 18.12.2026',links:[['Bergbahnen','https://www.ok-bergbahnen.com/en/'],['Kleinwalsertal','https://www.kleinwalsertal.com/en/events/start-of-winter']]},
+{id:'dm',n:'Damüls-Mellau',r:'Bregenzerwald',l:1,fav:1,lat:47.28,lon:9.88,ele:1900,av:'AT-08',season:'',links:[['Events','https://www.skiresort.info/ski-resort/damuels-mellau/events']]},
+{id:'brand',n:'Brandnertal',r:'Brandnertal',l:1,fav:1,lat:47.10,lon:9.73,ele:1800,av:'AT-08',season:'28.11.2026 – 29.03.2027',links:[['Tickets','https://www.walsertal.at/brandnertal/en/our-cable-cars/bergbahnen-brandnertal/tickets-prices']]},
+{id:'golm',n:'Golm',r:'Montafon',l:1},{id:'garg',n:'Gargellen',r:'Montafon',l:1},{id:'kris',n:'Kristberg',r:'Montafon',l:1},{id:'sonn',n:'Sonnenkopf',r:'Klostertal',l:1},{id:'boed',n:'Bödele',r:'Bregenzerwald',l:1},{id:'lat',n:'Laterns',r:'Rheintal',l:1},{id:'xl',n:'Anderes Ländle-Gebiet',r:'Ländle',l:1},
+{id:'kron',n:'Kronplatz / Dolomiti Superski',r:'Südtirol',l:0,fav:1,lat:46.74,lon:11.96,ele:2200,av:'IT-32-BZ',season:'Woche im Februar',links:[['Kronplatz','https://www.kronplatz.com/']]},
+{id:'arl',n:'St. Anton / Ski Arlberg',r:'Arlberg',l:0},{id:'isch',n:'Ischgl',r:'Paznaun',l:0},{id:'aro',n:'Arosa Lenzerheide',r:'Schweiz',l:0},{id:'laax',n:'Laax',r:'Schweiz',l:0},{id:'xo',n:'Anderes Gebiet',r:'Außerhalb',l:0}];
+const AVR=[['AT-08','Vorarlberg','https://www.vorarlberg.at/lawine'],['DE-BY','Bayern (Allgäu)','https://www.lawinenwarndienst-bayern.de'],['IT-32-BZ','Südtirol','https://lawinen.report']];
+const byId=Object.fromEntries(AREAS.map(a=>[a.id,a]));
+const $=s=>document.getElementById(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>Number(n||0).toLocaleString('de-DE',{style:'currency',currency:'EUR',maximumFractionDigits:2});
+const num=n=>Number(n||0).toLocaleString('de-DE',{maximumFractionDigits:1});
+const fd=d=>{if(!d)return '';const[y,m,t]=String(d).split('-');return t&&m?t+'.'+m+'.'+y:String(d)};
+const sd=d=>{const p=String(d||'').split('-');return p.length===3?p[2]+'.'+p[1]+'.':''};
+const hm2=m=>{m=Math.round(+m||0);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+const wd=d=>{const x=new Date(d+'T12:00:00');return isNaN(x)?'':x.toLocaleDateString('de-DE',{weekday:'short'})};
+const isNum=v=>v!==null&&v!==undefined&&v!==''&&!isNaN(+v);
+const cm=v=>isNum(v)?esc(num(v))+' cm':'–';
+const ymd=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+const det=d=>{const p=[];if(+d.runs)p.push(d.runs+' Abfahrten');if(+d.maxEle)p.push('max. '+num(d.maxEle)+' m');if(+d.longKm)p.push('längste '+num(d.longKm)+' km');if(+d.bigHm)p.push('höchste '+num(d.bigHm)+' Hm');[['tSki','Piste'],['tLift','Lift'],['tRest','Pause'],['tTot','gesamt']].forEach(([k,l])=>{if(+d[k])p.push(l+' '+hm2(d[k]))});return p.length?'<div class="small mut">'+esc(p.join(' · '))+'</div>':''};
+let days=[],events=null,evMeta=null,wx={},av={},wxErr='',avErr=false;
+
+/* ---------- Bilanz & Skitage ---------- */
+function renderCalc(){
+ const L=days.filter(d=>byId[d.area]?.l),val=L.reduce((s,d)=>s+(+d.price||0),0),bal=val-PASS;
+ $('big').textContent=(bal>=0?'+':'−')+eur(Math.abs(bal)).replace('-','');
+ $('big').className='big '+(bal>=0?'pos':'neg');
+ $('verdict').textContent=!L.length?'Noch kein Ländle-Skitag eingetragen.':bal>=0?`Die Karte hat sich gelohnt: ${eur(bal)} mehr wert als bezahlt.`:`Noch ${eur(-bal)} bis die Karte sich gelohnt hat.`;
+ $('sDays').textContent=L.length;$('sVal').textContent=eur(val);
+ $('sPer').textContent=L.length?eur(PASS/L.length):'–';
+ const avg=L.length?val/L.length:0;
+ $('sLeft').textContent=bal>=0?'erreicht':avg>0?'≈ '+Math.ceil(-bal/avg)+' Tage':'–';
+ $('sLeft').title=avg>0&&bal<0?'Schätzung auf Basis deines bisherigen Ø-Tagespreises':'';
+ $('fill').style.transform='scaleY('+Math.min(1,val/PASS).toFixed(3)+')';
+ $('flag').style.display=bal>=0&&L.length?'':'none';
+ const O=days.filter(d=>!byId[d.area]?.l);
+ $('tAll').textContent=days.length;$('tKm').textContent=num(days.reduce((s,d)=>s+(+d.km||0),0));
+ $('tHm').textContent=num(days.reduce((s,d)=>s+(+d.hm||0),0));$('tRuns').textContent=num(days.reduce((s,d)=>s+(+d.runs||0),0));
+ $('tSkiSum').textContent=hm2(days.reduce((s,d)=>s+(+d.tSki||0),0))+' h';$('tLiftSum').textContent=hm2(days.reduce((s,d)=>s+(+d.tLift||0),0))+' h';$('tOut').textContent=O.length;$('tOutC').textContent=eur(O.reduce((s,d)=>s+(+d.price||0),0));
+}
+function renderDays(){
+ renderCalc();renderRec();
+ $('ovDays').innerHTML=days.length?days.slice(0,3).map(d=>{const a=byId[d.area];return `<div class="pill"><div style="flex:none;width:5.5em"><b>${esc(wd(d.date))} ${esc(sd(d.date))}</b></div><div style="flex:1">${esc(a?a.n:d.area)}<div class="mut">${[d.km?num(d.km)+' km':'',d.hm?num(d.hm)+' Hm':'',d.spd?num(d.spd)+' km/h':''].filter(Boolean).map(esc).join(' · ')}</div></div></div>`}).join(''):'Noch keine Skitage.';
+ if(!days.length){$('rows').innerHTML='<tr><td colspan="7" class="mut">Noch keine Skitage eingetragen.</td></tr>';return}
+ $('rows').innerHTML=days.map(d=>{const a=byId[d.area];return `<tr><td>${esc(wd(d.date))} ${esc(fd(d.date))}</td><td>${esc(a?a.n:d.area)} <span class="tag${a&&a.l?' l':''}">${a&&a.l?'Ländle':'außerhalb'}</span></td><td class="n">${esc(eur(d.price))}</td><td class="n">${d.km?esc(num(d.km)):''}</td><td class="n">${d.hm?esc(num(d.hm)):''}</td><td class="n">${d.spd?esc(num(d.spd)):''}</td><td>${d.solo===true?'<span class="tag">allein</span> ':''}${esc(d.note)}${det(d)}</td></tr>`}).join('');
+}
+function renderRec(){
+ const R=[['spd','Topspeed','km/h'],['km','Meiste Pisten-km','km'],['hm','Meiste Höhenmeter','Hm'],['runs','Meiste Abfahrten',''],['maxEle','Höchster Punkt','m'],['longKm','Längste Abfahrt','km'],['bigHm','Höchste Abfahrt','Hm'],['tSki','Längste Pistenzeit','t']];
+ $('rec').innerHTML=R.map(([k,t,u])=>{const c=days.filter(d=>+d[k]>0);if(!c.length)return `<div class="stat"><span class="small mut">${t}</span><b>–</b></div>`;
+  const b=c.reduce((m,d)=>+d[k]>+m[k]?d:m),a=byId[b.area];
+  return `<div class="stat"><span class="small mut">${t}</span><b>${esc(u==='t'?hm2(b[k])+' h':num(b[k])+(u?' '+u:''))}</b><span class="small mut">${esc(fd(b.date))} · ${esc(a?a.n:b.area)}${b.solo===true?' · allein':''}</span></div>`}).join('');
+ const avg=(L,k)=>{const v=L.filter(d=>+d[k]>0);return v.length?num(v.reduce((s,d)=>s+(+d[k]),0)/v.length):'–'};
+ const U=days.filter(d=>d.solo!==true&&d.solo!==false).length;
+ $('cmpRows').innerHTML=[['Allein',days.filter(d=>d.solo===true)],['Gruppe',days.filter(d=>d.solo===false)]].map(([n,L])=>`<tr><td>${n}</td><td class="n">${L.length}</td><td class="n">${avg(L,'km')}</td><td class="n">${avg(L,'hm')}</td><td class="n">${avg(L,'runs')}</td><td class="n">${avg(L,'spd')}</td></tr>`).join('')+(U?`<tr><td colspan="6" class="small mut">${U} Tag${U===1?'':'e'} ohne Angabe allein/Gruppe</td></tr>`:'');
+ const cnt={};days.forEach(d=>{cnt[d.area]=cnt[d.area]||{n:0,km:0};cnt[d.area].n++;cnt[d.area].km+=+d.km||0});
+ const ks=Object.keys(cnt).sort((a,b)=>cnt[b].n-cnt[a].n),mx=ks.length?cnt[ks[0]].n:1;
+ $('perArea').innerHTML=ks.length?ks.map(k=>{const a=byId[k];return `<div style="padding:8px 0"><div class="row" style="justify-content:space-between"><span>${esc(a?a.n:k)}</span><span class="small"><b>${cnt[k].n}</b> Tag${cnt[k].n===1?'':'e'}${cnt[k].km?' · '+esc(num(cnt[k].km))+' km':''}</span></div><div class="bar" style="margin-top:4px;width:${Math.max(4,cnt[k].n/mx*100).toFixed(0)}%;${a&&a.l?'':'background:var(--mut)'}"></div></div>`}).join(''):'<span class="small mut">Noch keine Skitage.</span>';
+}
+
+/* ---------- Wetter (Open-Meteo, live) ---------- */
+const WMO=c=>{c=+c;if(c===0)return['sun','sonnig'];if(c<=2)return['partly','teils bewölkt'];if(c===3)return['cloud','bedeckt'];if(c===45||c===48)return['fog','Nebel'];if(c>=51&&c<=57)return['rain','Niesel'];if(c>=61&&c<=67)return['rain','Regen'];if(c>=71&&c<=77)return['snow','Schneefall'];if(c===80||c===81||c===82)return['rain','Regenschauer'];if(c===85||c===86)return['snow','Schneeschauer'];if(c>=95)return['wind','Gewitter'];return['cloud','']};
+const IC={sun:'☀️',partly:'⛅',cloud:'☁️',snow:'🌨️',rain:'🌧️',fog:'🌫️',wind:'⛈️'};
+const LWN=['keine Angabe','gering','mäßig','erheblich','groß','sehr groß'];
+const LVL={low:1,moderate:2,considerable:3,high:4,very_high:5};
+const PROB={new_snow:'Neuschnee',wind_slab:'Triebschnee',persistent_weak_layers:'Altschnee',wet_snow:'Nassschnee',gliding_snow:'Gleitschnee',cornices:'Wechten',no_distinct_avalanche_problem:'kein ausgeprägtes Problem',favourable_situation:'günstige Situation'};
+const lwB=(v,hi)=>{v=Math.round(+v)||0;if(v<1||v>5)return '<span class="lw lw0" title="keine Angabe">–</span>';hi=Math.round(+hi)||0;const top=hi>v&&hi<=5?hi:v,t=top>v?v+'–'+top:String(v);return `<span class="lw lw${top}" title="Stufe ${esc(t)}: ${esc(LWN[top])}">${esc(t)}</span>`};
+const fcHtml=(ds,n)=>'<div class="fc">'+ds.slice(0,n).map(x=>`<span title="${esc(x.txt)}"><b>${esc(wd(x.d))}</b><span class="i">${IC[x.ic]||'·'}</span>${isNum(x.tmax)?esc(Math.round(x.tmax))+'°':''}${isNum(x.tmin)?'<span class="mut">'+esc(Math.round(x.tmin))+'°</span>':''}${x.snow>=0.5?'<span class="snow">+'+esc(Math.round(x.snow))+'</span>':''}</span>`).join('')+'</div>';
+async function loadWx(){
+ const F=AREAS.filter(a=>a.fav);
+ const u='https://api.open-meteo.com/v1/forecast?latitude='+F.map(a=>a.lat).join(',')+'&longitude='+F.map(a=>a.lon).join(',')+'&elevation='+F.map(a=>a.ele).join(',')+'&current=temperature_2m,snow_depth,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,wind_speed_10m_max&timezone=Europe%2FBerlin&forecast_days=7';
+ try{const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);let j=await r.json();if(!Array.isArray(j))j=[j];
+  F.forEach((a,i)=>{const o=j[i];if(!o||!o.daily)return;const D=o.daily;
+   wx[a.id]={depth:o.current&&isNum(o.current.snow_depth)?Math.round(o.current.snow_depth*100):null,temp:o.current?o.current.temperature_2m:null,
+    days:(D.time||[]).map((d,k)=>{const [ic,txt]=WMO(D.weather_code[k]);return{d,ic,txt,tmax:D.temperature_2m_max[k],tmin:D.temperature_2m_min[k],snow:+D.snowfall_sum[k]||0,wind:D.wind_speed_10m_max[k]}})}});
+  wxErr='';wx._t=new Date();
+ }catch(e){wxErr='Wetterdaten konnten nicht geladen werden ('+(e&&e.message||'Fehler')+').'}
+ renderWx();
+}
+async function loadAv(){
+ const t=today();
+ await Promise.all(AVR.map(async([id])=>{
+  try{const r=await fetch(`https://static.avalanche.report/eaws_bulletins/${t}/${t}-${id}.json`);if(!r.ok)throw 0;const j=await r.json();
+   let lo=9,hi=0;const pr=new Set();let until='';
+   (j.bulletins||[]).forEach(b=>{(b.dangerRatings||[]).forEach(x=>{const v=LVL[x.mainValue];if(v){lo=Math.min(lo,v);hi=Math.max(hi,v)}});(b.avalancheProblems||[]).forEach(p=>{if(PROB[p.problemType])pr.add(PROB[p.problemType])});if(b.validTime&&b.validTime.endTime)until=b.validTime.endTime});
+   av[id]=hi?{lo,hi,prob:[...pr].slice(0,3).join(', '),until}:{none:true};
+  }catch(e){av[id]={err:true}}
+ }));
+ renderWx();
+}
+function renderWx(){
+ const F=AREAS.filter(a=>a.fav);
+ $('wxStand').textContent=wxErr?wxErr:wx._t?'Live abgerufen: '+wx._t.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr · Quelle Open-Meteo (Modell) und avalanche.report':'Live-Daten werden geladen …';
+ const aB=a=>{const x=av[a.av];return x&&x.hi?lwB(x.lo,x.hi):lwB(0)};
+ const s3=w=>w?w.days.slice(0,3).reduce((s,x)=>s+x.snow,0):0;
+ $('wxRows').innerHTML=F.map(a=>{const w=wx[a.id];const f=[w&&isNum(w.depth)?'Schnee ca. '+cm(w.depth):'',w&&s3(w)>=1?'<span class="snow">+'+esc(Math.round(s3(w)))+' cm in 3 Tagen</span>':''].filter(Boolean);
+  return `<div class="wxr">${aB(a)}<div><b>${esc(a.n)}</b><div class="small mut">${f.join(' · ')||(w?'kein Neuschnee in Sicht':'keine Daten')}</div></div>${w?fcHtml(w.days,3):''}</div>`}).join('');
+ $('wx').innerHTML=F.map(a=>{const w=wx[a.id];
+  const snap=w?`<p class="small">Jetzt ca. ${esc(Math.round(w.temp))} °C auf ${esc(a.ele)} m${isNum(w.depth)?' · Schneehöhe (Modell) ca. <b>'+cm(w.depth)+'</b>':''}</p>`+fcHtml(w.days,7)+`<p class="small mut">Lawinen (${esc((AVR.find(x=>x[0]===a.av)||[])[1]||'')}): ${av[a.av]&&av[a.av].hi?'Stufe '+esc(av[a.av].lo===av[a.av].hi?av[a.av].hi:av[a.av].lo+'–'+av[a.av].hi):'keine Angabe'}</p>`:'<p class="small mut">Keine Wetterdaten.</p>';
+  return `<div class="card"><h3>${esc(a.n)}</h3><div class="small mut">${esc(a.r)}${a.season?' · '+esc(a.season):''}</div>${snap}<div class="links">${(a.links||[]).map(([t,u])=>`<a href="${esc(u)}">${esc(t)}</a>`).join('')}</div></div>`}).join('');
+ const done=AVR.every(([id])=>av[id]);
+ $('avRegions').innerHTML=!done?'Wird geladen …':AVR.map(([id,n,u])=>{const x=av[id];return `<div class="pill">${x.hi?lwB(x.lo,x.hi):lwB(0)}<div style="flex:1"><b>${esc(n)}</b><div class="mut">${x.hi?esc(x.prob||LWN[x.hi]):x.err?'Lagebericht nicht abrufbar – bitte Link öffnen':'noch kein Lagebericht für heute (Saison/Uhrzeit)'}</div></div><div class="mut" style="flex:none;text-align:right">${x.until?'bis '+esc(new Date(x.until).toLocaleString('de-DE',{weekday:'short',hour:'2-digit',minute:'2-digit'}))+' · ':''}<a href="${esc(u)}">Bericht</a></div></div>`}).join('');
+ const have=F.filter(a=>wx[a.id]);
+ $('ovWx').innerHTML=wxErr?esc(wxErr):have.length?have.map(a=>{const w=wx[a.id],s=s3(w);return `<div class="pill">${aB(a)}<div style="flex:1"><b>${esc(a.n)}</b><div class="mut">${[isNum(w.depth)?'Schnee ca. '+cm(w.depth):'',s>=1?'+'+esc(Math.round(s))+' cm in 3 Tagen':''].filter(Boolean).join(' · ')||'kein Neuschnee in Sicht'}</div></div><span class="fc"><span><span class="i">${IC[w.days[0].ic]||'·'}</span>${esc(Math.round(w.days[0].tmax))}°</span></span></div>`}).join(''):'Wird geladen …';
+}
+
+/* ---------- Events ---------- */
+const CAT={saison:'Saison',party:'Party',konzert:'Konzert',sport:'Sport & Rennen',fest:'Feste & Abende',kulinarik:'Kulinarik',sonst:'Sonstiges'};
+let evF={area:'',cats:[],top:false};
+try{const s=JSON.parse(localStorage.getItem('skiEvF')||'null');if(s&&typeof s==='object'){evF.area=typeof s.area==='string'?s.area:'';evF.cats=Array.isArray(s.cats)?s.cats:[];evF.top=!!s.top}}catch(e){}
+const dl=e=>Array.isArray(e.dates)?e.dates.filter(x=>typeof x==='string').sort():null;
+const isNew=(e,t)=>{if(typeof e.added!=='string')return false;const a=new Date(e.added+'T12:00:00'),n=new Date(t+'T12:00:00');return !isNaN(a)&&(n-a)/864e5<=10};
+function renderMeta(){$('evChecked').textContent=evMeta&&evMeta.checked?`Automatisch geprüft am ${fd(evMeta.checked)}${evMeta.summary?' · '+evMeta.summary:''} · nächste Prüfung donnerstags`:'Wöchentliche Prüfung auf neue Events: jeden Donnerstag früh.'}
+function nextOf(e,t){const L=dl(e);if(L&&L.length)return L.find(x=>x>=t)||null;const end=e.end||e.start;if(!end||end<t)return null;return e.start>=t?e.start:t}
+function renderEv(){
+ if(events===null)return;
+ const t=today();
+ const nx=events.filter(e=>!e.rec).map(e=>({e,k:nextOf(e,t)})).filter(x=>x.k).sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:(b.e.top?1:0)-(a.e.top?1:0)).slice(0,4);
+ $('ovEv').innerHTML=nx.length?nx.map(({e,k})=>`<div class="pill"><div style="flex:none;width:5.5em"><b>${esc(wd(k))} ${esc(sd(k))}</b></div><div style="flex:1">${e.top?'★ ':''}${esc(e.title)}<div class="mut">${esc(e.area||'')}</div></div></div>`).join(''):'Keine kommenden Events hinterlegt.';
+ if(!events.length){$('evFilter').innerHTML='';$('evList').innerHTML='<span class="mut">Noch keine Events hinterlegt.</span>';return}
+ const areas=[...new Set(events.map(e=>e.area).filter(Boolean))].sort((a,b)=>(a==='Silvretta Montafon'?-1:b==='Silvretta Montafon'?1:a.localeCompare(b,'de')));
+ if(evF.area&&!areas.includes(evF.area))evF.area='';
+ const cats=Object.keys(CAT).filter(c=>events.some(e=>e.cat===c));
+ const chip=(k,v,label,on)=>`<button type="button" class="chip${on?' on':''}" data-${k}="${esc(v)}" aria-pressed="${on}">${esc(label)}</button>`;
+ $('evFilter').innerHTML=`<div class="row"><span class="small mut fl">Gebiet</span>${chip('a','','Alle',!evF.area)}${areas.map(a=>chip('a',a,a,evF.area===a)).join('')}</div><div class="row"><span class="small mut fl">Art</span>${chip('t','1','★ Highlights',evF.top)}${cats.map(c=>chip('c',c,CAT[c],evF.cats.includes(c))).join('')}</div>`;
+ const ok=e=>(!evF.area||e.area===evF.area)&&(!evF.cats.length||evF.cats.includes(e.cat))&&(!evF.top||e.top);
+ const F=events.filter(ok);
+ const rec=F.filter(e=>e.rec&&nextOf(e,t));
+ const up=F.filter(e=>!e.rec).map(e=>({e,k:nextOf(e,t)})).filter(x=>x.k).sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:(b.e.top?1:0)-(a.e.top?1:0));
+ const past=F.filter(e=>!nextOf(e,t)).sort((a,b)=>(a.end||a.start)<(b.end||b.start)?1:-1);
+ const src=e=>typeof e.url==='string'&&e.url.startsWith('https://')?` · <a href="${esc(e.url)}">Quelle</a>`:'';
+ const when=(e,k)=>{const L=dl(e);if(L)return `${esc(wd(k))} ${esc(sd(k))}`;if(e.end&&e.end!==e.start)return e.start<t?`läuft bis ${esc(sd(e.end))}`:`${esc(sd(e.start))}–<br>${esc(sd(e.end))}`;return `${esc(wd(e.start))} ${esc(sd(e.start))}`};
+ const item=(e,k)=>{const L=dl(e),more=L&&L.length>1?'Termine: '+L.map(x=>x<t?'<s>'+esc(sd(x))+'</s>':esc(sd(x))).join(', ')+' · ':'';
+  return `<div class="ev${e.top?' top':''}"><div class="d">${k?when(e,k):esc(sd(e.start))}</div><div><b>${e.top?'★ ':''}${esc(e.title)}</b>${isNew(e,t)?' <span class="tag new">neu</span>':''}${e.flag?` <span class="tag chk">${esc(e.flag)}</span>`:''}<div class="meta"><span class="tag">${esc(e.area||'')}</span>${e.cat&&CAT[e.cat]?` <span class="tag c">${esc(CAT[e.cat])}</span>`:''}${e.loc?` <span class="mut">· ${esc(e.loc)}</span>`:''}</div><div class="small mut">${more}${esc(e.note||'')}${e.status?(e.note?' · ':'')+esc(e.status):''}${src(e)}</div></div></div>`};
+ $('evRec').style.display=rec.length?'':'none';
+ $('evRec').innerHTML=rec.length?'<h3>Regelmäßig</h3>'+rec.map(e=>`<div class="ev"><div class="d">${esc(e.rec)}</div><div><b>${esc(e.title)}</b>${isNew(e,t)?' <span class="tag new">neu</span>':''}${e.flag?` <span class="tag chk">${esc(e.flag)}</span>`:''}<div class="meta"><span class="tag">${esc(e.area||'')}</span>${e.loc?` <span class="mut">· ${esc(e.loc)}</span>`:''}</div><div class="small mut">${esc(sd(e.start))}–${esc(sd(e.end))}${e.note?' · '+esc(e.note):''}${src(e)}</div></div></div>`).join(''):'';
+ let html='',lastM='';
+ for(const {e,k} of up){const m=k.slice(0,7);if(m!==lastM){lastM=m;const lbl=new Date(k+'T12:00:00').toLocaleDateString('de-DE',{month:'long',year:'numeric'});const n=up.filter(x=>x.k.slice(0,7)===m).length;html+=`<div class="mh">${esc(lbl)} <span class="small mut" style="font-family:Barlow,sans-serif;font-size:14px">${n} Termin${n===1?'':'e'}</span></div>`}html+=item(e,k)}
+ $('evList').innerHTML=(html||'<span class="mut">Keine kommenden Events für diesen Filter.</span>')+(past.length?`<details style="margin-top:10px"><summary>Vergangen (${past.length})</summary>${past.map(e=>item(e,null)).join('')}</details>`:'');
+}
+$('evFilter').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.a!==undefined)evF.area=b.dataset.a;
+ else if(b.dataset.c){const c=b.dataset.c;evF.cats=evF.cats.includes(c)?evF.cats.filter(x=>x!==c):[...evF.cats,c]}
+ else if(b.dataset.t)evF.top=!evF.top;
+ try{localStorage.setItem('skiEvF',JSON.stringify(evF))}catch(err){}
+ renderEv()});
+
+/* ---------- Reiter ---------- */
+const TABS=['bilanz','tage','stats','wetter','events','karte'];
+function showTab(){
+ const h=decodeURIComponent(location.hash.slice(1));const id=TABS.includes(h)?h:'bilanz';
+ TABS.forEach(t=>{$(t).hidden=t!==id});
+ document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+id){a.setAttribute('aria-current','page');a.scrollIntoView({block:'nearest',inline:'nearest'})}else a.removeAttribute('aria-current')});
+ window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',showTab);showTab();
+
+/* ---------- Daten laden ---------- */
+renderCalc();renderRec();renderMeta();renderWx();
+const getJ=async p=>{const r=await fetch(p,{cache:'no-cache'});if(!r.ok)throw new Error(p+': HTTP '+r.status);return r.json()};
+getJ('data/days.json').then(d=>{days=(Array.isArray(d)?d:[]).filter(x=>x&&typeof x.date==='string').sort((a,b)=>a.date<b.date?1:-1);renderDays()}).catch(e=>{$('dbWarn').style.display='';$('dbWarn').textContent='Skitage konnten nicht geladen werden ('+e.message+').';days=[];renderDays()});
+getJ('data/events.json').then(d=>{events=(Array.isArray(d)?d:[]).filter(x=>x&&typeof x.start==='string');renderEv()}).catch(()=>{events=[];renderEv()});
+getJ('data/meta.json').then(d=>{evMeta=d;renderMeta()}).catch(()=>{});
+loadWx();loadAv();
+}
+</script>
+</body>
+</html>
