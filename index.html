@@ -10,7 +10,7 @@
 <style>
 /* VOICE: persönliches Saison-Cockpit, knapp und klar wie ein Liftschild
    IDEA: die Ländle Card als Liftticket, das sich mit jedem Skitag "abfährt"
-   PICTURE: Bergsilhouette, die sich mit dem Wert der Skitage von unten mit Schnee füllt
+   PICTURE: facettierter Berg; die Schneegrenze sinkt mit dem Wert der Skitage vom Gipfel ins Tal (ganz weiß = Break-even, Fahne)
    COLOUR and TYPE: Gletscherweiß, Tiefblau-Tinte, Vorarlberg-Rot als Akzent; Barlow Condensed + Barlow
    LAYOUT: rote Kopfzeile mit fester Reiterleiste; jeder Reiter ist eine eigene Ansicht (Bilanz, Skitage, Statistik, Wetter, Events, Ländle Card) */
 :root{color-scheme:light dark;--bg:light-dark(#f6f9fc,#0c1722);--card:light-dark(#ffffff,#13212f);--ink:light-dark(#10233a,#e7eef5);--mut:light-dark(#566a80,#9db0c3);--line:light-dark(#d9e3ee,#22354a);--ice:light-dark(#dcecf8,#1a3550);--red:#d7262e;--ok:light-dark(#1d7a4f,#5fd39a)}
@@ -34,7 +34,7 @@ nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .stat b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:28px;white-space:nowrap}
-.mtn{width:100%;height:auto;display:block}
+.mtn{width:100%;height:auto;display:block;overflow:visible}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2vw,22px)}
 form.add{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end;margin-top:10px}
 form.add label{display:flex;flex-direction:column;font-size:14px;font-weight:600;gap:4px}
@@ -115,14 +115,13 @@ details.add>summary{font-family:"Barlow Condensed",sans-serif;font-size:22px}
 <p class="small mut" id="sNote" style="margin:10px 0 0"></p>
 <p class="small mut" style="margin:6px 0 0"><span id="loadStand">Daten werden geladen …</span> · <a href="#" id="reload">neu laden</a></p>
 </div>
-<svg class="mtn" viewBox="0 0 400 230" role="img" aria-label="Berg, der sich mit dem Wert der Skitage füllt">
-<defs><clipPath id="ridge"><path d="M0 230 L0 170 L60 120 L95 140 L150 60 L185 95 L230 30 L275 85 L310 70 L350 115 L400 95 L400 230 Z"/></clipPath>
-<linearGradient id="snowG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe3f3"/></linearGradient></defs>
-<path d="M0 230 L0 170 L60 120 L95 140 L150 60 L185 95 L230 30 L275 85 L310 70 L350 115 L400 95 L400 230 Z" fill="#3b5873"/>
-<path d="M150 60 L185 95 L230 30 L275 85 L230 70 Z" fill="#2c4660"/>
-<g clip-path="url(#ridge)"><rect id="fill" x="0" y="0" width="400" height="230" fill="url(#snowG)" style="transform-origin:0 230px;transform:scaleY(0)"/></g>
-<path d="M0 170 L60 120 L95 140 L150 60 L185 95 L230 30 L275 85 L310 70 L350 115 L400 95" fill="none" stroke="#10233a" stroke-width="3" stroke-linejoin="round"/>
-<g id="flag" style="display:none"><line x1="230" y1="30" x2="230" y2="2" stroke="#10233a" stroke-width="3"/><path d="M230 3 L256 10 L230 17 Z" fill="#d7262e"/></g>
+<svg class="mtn" id="mtn" viewBox="0 0 400 240" role="img" aria-label="Berg: die Schneegrenze sinkt mit dem Wert deiner Skitage; ganz weiß = Karte hat sich gelohnt">
+<defs><clipPath id="snowClip"><path id="snowLine" d="M0 0Z"/></clipPath></defs>
+<g id="rock"></g>
+<g id="snow" clip-path="url(#snowClip)"></g>
+<path id="ridgeLine" fill="none" stroke="#0e2237" stroke-width="2.5" stroke-linejoin="round"/>
+<g id="lvl" style="display:none"><line id="lvlLine" x1="0" x2="400" stroke="#d7262e" stroke-width="1.5" stroke-dasharray="5 4"/><rect id="lvlBox" rx="5" height="20" fill="#d7262e"/><text id="lvlTxt" fill="#fff" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="15" text-anchor="middle"></text></g>
+<g id="flag" style="display:none"><line x1="215" y1="22" x2="215" y2="-4" stroke="#0e2237" stroke-width="2.5"/><path d="M215 -3 L240 4 L215 11 Z" fill="#d7262e"/></g>
 </svg>
 </div>
 <div class="ov">
@@ -226,6 +225,42 @@ const today=()=>ymd(new Date());
 const det=d=>{const p=[];if(+d.runs)p.push(d.runs+' Abfahrten');if(+d.maxEle)p.push('max. '+num(d.maxEle)+' m');if(+d.longKm)p.push('längste '+num(d.longKm)+' km');if(+d.bigHm)p.push('höchste '+num(d.bigHm)+' Hm');[['tSki','Piste'],['tLift','Lift'],['tRest','Pause'],['tTot','gesamt']].forEach(([k,l])=>{if(+d[k])p.push(l+' '+hm2(d[k]))});return p.length?'<div class="small mut">'+esc(p.join(' · '))+'</div>':''};
 let days=[],events=null,evMeta=null,wx={},av={},wxErr='',avErr=false;
 
+/* ---------- Berg: facettiert, Schneegrenze sinkt vom Gipfel (0 %) bis ins Tal (100 % = Break-even) ---------- */
+const RIDGE=[[0,200],[45,165],[80,180],[130,110],[165,135],[215,22],[255,80],[285,62],[330,120],[370,105],[400,130]];
+// Facetten: [Punkte, Ton] – 0 Grundfläche, 1 Licht, 2 Schatten, 3 tiefer Schatten
+const FACETS=[
+ [RIDGE.concat([[400,240],[0,240]]),0],
+ [[[215,22],[188,92],[214,124]],1],[[[130,110],[108,150],[137,168]],1],[[[285,62],[268,102],[298,138]],1],[[[45,165],[30,190],[52,200]],1],
+ [[[215,22],[255,80],[244,150],[252,240],[212,240],[214,124]],2],[[[255,80],[285,62],[298,138],[270,240],[252,240],[244,150]],3],
+ [[[130,110],[165,135],[152,240],[128,240],[137,168]],2],[[[285,62],[330,120],[318,240],[292,240],[298,138]],2],
+ [[[370,105],[400,130],[400,240],[382,240]],2],[[[45,165],[80,180],[70,240],[50,240],[52,200]],2],
+ [[[165,135],[188,92],[214,124],[212,240],[152,240]],1]];
+const ROCK=['#3b5873','#4a6a88','#2c4660','#22384f'],SNOWC=['#f4f9fd','#ffffff','#d5e5f2','#c2d7ea'];
+const pts=a=>a.map(p=>p.join(',')).join(' ');
+$('rock').innerHTML=FACETS.map(([p,t])=>`<polygon points="${pts(p)}" fill="${ROCK[t]}"/>`).join('');
+$('snow').innerHTML=FACETS.map(([p,t])=>`<polygon points="${pts(p)}" fill="${SNOWC[t]}"/>`).join('');
+$('ridgeLine').setAttribute('d','M'+RIDGE.map(p=>p.join(' ')).join(' L'));
+let mtnCur=0,mtnAnim=0;
+function setMtn(f){
+ const TOP=22,BOT=240,y=TOP+(BOT-TOP)*Math.min(1,f);
+ let d='M0 -10 L400 -10 L400 '+y.toFixed(1);
+ for(let x=400,k=0;x>=0;x-=20,k++)d+=' L'+x+' '+(f>=1?BOT+10:y+(k%2?6:-4)).toFixed(1);
+ $('snowLine').setAttribute('d',f>0?d+' Z':'M0 0Z');
+}
+function drawMtn(f){
+ const show=f>0&&f<1,TOP=22,BOT=240,y=TOP+(BOT-TOP)*Math.min(1,f);
+ $('flag').style.display=f>=1?'':'none';
+ $('lvl').style.display=show?'':'none';
+ if(show){const t=Math.round(f*100)+' % abgefahren',w=t.length*7.2+16,ly=Math.max(6,Math.min(BOT-24,y-24));
+  $('lvlLine').setAttribute('y1',y);$('lvlLine').setAttribute('y2',y);
+  $('lvlBox').setAttribute('x',400-w);$('lvlBox').setAttribute('y',ly);$('lvlBox').setAttribute('width',w);
+  $('lvlTxt').setAttribute('x',400-w/2);$('lvlTxt').setAttribute('y',ly+15);$('lvlTxt').textContent=t}
+ cancelAnimationFrame(mtnAnim);
+ const from=mtnCur,to=Math.min(1,f),t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?0:900;
+ const step=now=>{const k=dur?Math.min(1,(now-t0)/dur):1,e=1-Math.pow(1-k,3);mtnCur=from+(to-from)*e;setMtn(mtnCur);if(k<1)mtnAnim=requestAnimationFrame(step)};
+ mtnAnim=requestAnimationFrame(step);
+}
+
 /* ---------- Bilanz & Skitage ---------- */
 function renderCalc(){
  const L=days.filter(d=>byId[d.area]?.l),val=L.reduce((s,d)=>s+(+d.price||0),0),bal=val-PASS;
@@ -239,8 +274,7 @@ function renderCalc(){
  $('sLeft').textContent=bal>=0?'erreicht':need?'noch ≈ '+need+' Tage':'–';
  $('sNote').textContent=L.length?`Ø Tageskarte bisher ${eur(avg)} · ${Math.round(val/PASS*100)} % des Kartenpreises abgefahren`+(need?` · Break-even etwa beim ${L.length+need}. Ländle-Tag`:''):'';
  $('sLeft').title=avg>0&&bal<0?'Schätzung auf Basis deines bisherigen Ø-Tagespreises':'';
- $('fill').style.transform='scaleY('+Math.min(1,val/PASS).toFixed(3)+')';
- $('flag').style.display=bal>=0&&L.length?'':'none';
+ drawMtn(L.length?val/PASS:0);
  const O=days.filter(d=>!byId[d.area]?.l);
  $('tAll').textContent=days.length;$('tKm').textContent=num(days.reduce((s,d)=>s+(+d.km||0),0));
  $('tHm').textContent=num(days.reduce((s,d)=>s+(+d.hm||0),0));$('tRuns').textContent=num(days.reduce((s,d)=>s+(+d.runs||0),0));
