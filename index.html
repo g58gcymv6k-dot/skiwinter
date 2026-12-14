@@ -112,6 +112,8 @@ details.add>summary{font-family:"Barlow Condensed",sans-serif;font-size:22px}
 <div class="stat"><span class="small mut">Kartenpreis pro Tag</span><b id="sPer">–</b></div>
 <div class="stat"><span class="small mut">Bis Break-even</span><b id="sLeft">–</b></div>
 </div>
+<p class="small mut" id="sNote" style="margin:10px 0 0"></p>
+<p class="small mut" style="margin:6px 0 0"><span id="loadStand">Daten werden geladen …</span> · <a href="#" id="reload">neu laden</a></p>
 </div>
 <svg class="mtn" viewBox="0 0 400 230" role="img" aria-label="Berg, der sich mit dem Wert der Skitage füllt">
 <defs><clipPath id="ridge"><path d="M0 230 L0 170 L60 120 L95 140 L150 60 L185 95 L230 30 L275 85 L310 70 L350 115 L400 95 L400 230 Z"/></clipPath>
@@ -233,7 +235,9 @@ function renderCalc(){
  $('sDays').textContent=L.length;$('sVal').textContent=eur(val);
  $('sPer').textContent=L.length?eur(PASS/L.length):'–';
  const avg=L.length?val/L.length:0;
- $('sLeft').textContent=bal>=0?'erreicht':avg>0?'≈ '+Math.ceil(-bal/avg)+' Tage':'–';
+ const need=avg>0&&bal<0?Math.ceil(-bal/avg):0;
+ $('sLeft').textContent=bal>=0?'erreicht':need?'noch ≈ '+need+' Tage':'–';
+ $('sNote').textContent=L.length?`Ø Tageskarte bisher ${eur(avg)} · ${Math.round(val/PASS*100)} % des Kartenpreises abgefahren`+(need?` · Break-even etwa beim ${L.length+need}. Ländle-Tag`:''):'';
  $('sLeft').title=avg>0&&bal<0?'Schätzung auf Basis deines bisherigen Ø-Tagespreises':'';
  $('fill').style.transform='scaleY('+Math.min(1,val/PASS).toFixed(3)+')';
  $('flag').style.display=bal>=0&&L.length?'':'none';
@@ -360,11 +364,25 @@ window.addEventListener('hashchange',showTab);showTab();
 
 /* ---------- Daten laden ---------- */
 renderCalc();renderRec();renderMeta();renderWx();
-const getJ=async p=>{const r=await fetch(p,{cache:'no-cache'});if(!r.ok)throw new Error(p+': HTTP '+r.status);return r.json()};
-getJ('data/days.json').then(d=>{days=(Array.isArray(d)?d:[]).filter(x=>x&&typeof x.date==='string').sort((a,b)=>a.date<b.date?1:-1);renderDays()}).catch(e=>{$('dbWarn').style.display='';$('dbWarn').textContent='Skitage konnten nicht geladen werden ('+e.message+').';days=[];renderDays()});
-getJ('data/events.json').then(d=>{events=(Array.isArray(d)?d:[]).filter(x=>x&&typeof x.start==='string');renderEv()}).catch(()=>{events=[];renderEv()});
-getJ('data/meta.json').then(d=>{evMeta=d;renderMeta()}).catch(()=>{});
-loadWx();loadAv();
+const getJ=async p=>{const r=await fetch(p+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(p+': HTTP '+r.status);return r.json()};
+let lastLoad=0;
+async function loadAll(){
+ lastLoad=Date.now();$('loadStand').textContent='Daten werden geladen …';
+ let err='';
+ await Promise.all([
+  getJ('data/days.json').then(d=>{days=(Array.isArray(d)?d:[]).filter(x=>x&&typeof x.date==='string').sort((a,b)=>a.date<b.date?1:-1);$('dbWarn').style.display='none';renderDays()}).catch(e=>{err='Skitage nicht geladen';$('dbWarn').style.display='';$('dbWarn').textContent='Skitage konnten nicht geladen werden ('+e.message+').';renderDays()}),
+  getJ('data/events.json').then(d=>{events=(Array.isArray(d)?d:[]).filter(x=>x&&typeof x.start==='string');renderEv()}).catch(()=>{if(events===null){events=[];renderEv()}}),
+  getJ('data/meta.json').then(d=>{evMeta=d;renderMeta()}).catch(()=>{})
+ ]);
+ const t=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+ $('loadStand').textContent=err?err+' (Versuch '+t+' Uhr)':'Geladen '+t+' Uhr'+(days.length?' · letzter Skitag '+fd(days[0].date):'');
+ loadWx();loadAv();
+}
+loadAll();
+// Seite vom Home-Bildschirm bleibt oft im Speicher: beim Zurückkehren neu laden (frühestens nach 1 Minute)
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastLoad>60000)loadAll()});
+window.addEventListener('pageshow',e=>{if(e.persisted)loadAll()});
+$('reload').addEventListener('click',e=>{e.preventDefault();loadAll()});
 }
 </script>
 </body>
