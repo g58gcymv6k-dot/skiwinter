@@ -1,4 +1,5 @@
 [
+{"date": "2026-12-20", "area": "smo", "price": 86, "km": 31.5, "hm": 6012, "runs": 14, "spd": 90.7, "solo": false, "maxEle": 2213, "longKm": 4.6, "bigHm": 1038, "tSki": 0, "tLift": 0, "tRest": 0, "tTot": 385, "note": "", "updated": "2026-12-20T14:13:00Z"},
 {"date": "2026-12-16", "area": "okw", "price": 73, "km": 29.5, "hm": 4639, "runs": 16, "spd": 81.2, "solo": false, "maxEle": 2142, "longKm": 4.8, "bigHm": 890, "tSki": 0, "tLift": 0, "tRest": 0, "tTot": 298, "note": "mit meiner Frau; Heuberg, Fellhorn/Kanzelwand", "updated": "2026-12-16T13:06:00Z"},
 {"area": "smo", "bigHm": 750, "date": "2026-12-12", "hm": 5289, "km": 26.8, "longKm": 4.4, "maxEle": 2210, "note": "mit einem Freund", "price": 69, "runs": 11, "solo": false, "spd": 79.9, "tLift": 0, "tRest": 0, "tSki": 0, "tTot": 245, "updated": "2026-12-13T15:21:00Z"},
 {"area": "dm", "bigHm": 585, "date": "2026-12-08", "hm": 4528, "km": 25.7, "longKm": 3.4, "maxEle": 2004, "note": "", "price": 74, "runs": 14, "solo": false, "spd": 73.7, "tLift": 73, "tRest": 71, "tSki": 70, "tTot": 215, "updated": "2026-12-08T11:58:00Z"},
