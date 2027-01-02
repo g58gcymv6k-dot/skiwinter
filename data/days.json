@@ -1,4 +1,5 @@
 [
+{"date": "2027-01-02", "area": "golm", "price": 77, "km": 14.2, "hm": 2616, "runs": 6, "spd": 55.6, "solo": false, "maxEle": 2104, "longKm": 3.9, "bigHm": 666, "tSki": 97, "tLift": 46, "tRest": 64, "tTot": 208, "note": "", "updated": "2027-01-02T11:05:00Z"},
 {"date": "2026-12-29", "area": "sonn", "price": 64, "km": 0, "hm": 0, "runs": 0, "spd": 0, "solo": false, "maxEle": 0, "longKm": 0, "bigHm": 0, "tSki": 0, "tLift": 0, "tRest": 0, "tTot": 0, "note": "nur gewandert, ohne Ski (zu voll); Wert = Ski-Tageskarte", "updated": "2026-12-29T09:57:00Z"},
 {"date": "2026-12-26", "area": "brand", "price": 77.5, "km": 32.7, "hm": 4657, "runs": 9, "spd": 81.9, "solo": false, "maxEle": 1971, "longKm": 5.0, "bigHm": 731, "tSki": 100, "tLift": 75, "tRest": 39, "tTot": 215, "note": "mit meiner Frau", "updated": "2026-12-27T09:26:00Z"},
 {"date": "2026-12-20", "area": "smo", "price": 86, "km": 31.5, "hm": 6012, "runs": 14, "spd": 90.7, "solo": false, "maxEle": 2213, "longKm": 4.6, "bigHm": 1038, "tSki": 0, "tLift": 0, "tRest": 0, "tTot": 385, "note": "", "updated": "2026-12-20T14:13:00Z"},
